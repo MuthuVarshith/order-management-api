@@ -1,0 +1,67 @@
+﻿name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      # Restore is cached on the lock of the project files, so an unchanged
+      # dependency set does not re-download every package on every push.
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --no-restore --configuration Release /warnaserror
+
+      - name: Unit tests
+        run: >
+          dotnet test tests/OrderManagement.UnitTests
+          --no-build --configuration Release
+          --logger "trx;LogFileName=unit-tests.trx"
+          --collect:"XPlat Code Coverage"
+          --results-directory TestResults
+
+      - name: Integration tests
+        run: >
+          dotnet test tests/OrderManagement.IntegrationTests
+          --no-build --configuration Release
+          --logger "trx;LogFileName=integration-tests.trx"
+          --collect:"XPlat Code Coverage"
+          --results-directory TestResults
+
+      - name: Publish test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults/**
+
+      - name: Coverage summary
+        if: always()
+        run: |
+          echo "### Coverage" >> $GITHUB_STEP_SUMMARY
+          for f in $(find TestResults -name 'coverage.cobertura.xml'); do
+            rate=$(grep -o 'line-rate="[0-9.]*"' "$f" | head -1 | cut -d'"' -f2)
+            pct=$(awk -v r="$rate" 'BEGIN { printf "%.1f", r * 100 }')
+            echo "- \`$f\`: ${pct}% of lines" >> $GITHUB_STEP_SUMMARY
+          done
