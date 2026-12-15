@@ -79,9 +79,9 @@ public class OrderFlowTests : IClassFixture<ApiFactory>
             await _client.PostAsJsonAsync("/api/orders", new PlaceOrderRequest { CustomerId = customer.Id });
         }
 
-        var history = await _client.GetFromJsonAsync<List<OrderResponse>>($"/api/customers/{customer.Id}/orders");
+        var history = (await _client.GetFromJsonAsync<List<OrderResponse>>($"/api/customers/{customer.Id}/orders"))!;
 
-        history!.Should().HaveCount(2);
+        history.Should().HaveCount(2);
         history[0].PlacedAtUtc.Should().BeOnOrAfter(history[1].PlacedAtUtc);
     }
 

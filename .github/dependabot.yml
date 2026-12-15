@@ -1,0 +1,12 @@
+version: 2
+updates:
+  # Keeps the workflow's actions on supported runtimes (the Node 20 deprecation
+  # arrives as a PR rather than as a surprise failure).
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+  - package-ecosystem: nuget
+    directory: "/"
+    schedule:
+      interval: monthly
