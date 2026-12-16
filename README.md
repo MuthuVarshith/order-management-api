@@ -8,6 +8,18 @@ Written as a portfolio project to demonstrate backend engineering *and* software
 transactional checkout, an explicit order state machine, 56 automated tests, and a full manual
 QA documentation set in [`qa-documentation/`](qa-documentation).
 
+## Screenshots
+
+Swagger UI against a running instance.
+
+| Endpoints and schemas | Checkout contract |
+| --- | --- |
+| [![API overview](docs/screenshots/01-swagger-overview.png)](docs/screenshots/01-swagger-overview.png) | [![POST /api/Orders](docs/screenshots/02-place-order-endpoint.png)](docs/screenshots/02-place-order-endpoint.png) |
+
+The second shot shows `POST /api/Orders` in full: the request body, the `201` response, and the
+`400` and `409` problem responses that the transactional checkout returns when a line is short
+or the order state forbids the move.
+
 ## Architecture
 
 ```
@@ -119,3 +131,7 @@ Checked against a running instance:
 - No authentication: this project demonstrates ordering and testing. JWT auth with role-based
   access control is demonstrated in the companion Employee Management API.
 - No payment integration; `Paid` is a status set by the caller, not a gateway result.
+- `Microsoft.OpenApi` is pinned to 1.6.22 (and `Microsoft.AspNetCore.OpenApi` to 8.0.11). From
+  1.6.23 the writer emits `openapi: 3.0.4`, which the swagger-ui 5.17.10 bundled in Swashbuckle
+  only accepts up to 3.0.3 - the UI then refuses to render a document that is itself valid. The
+  pin can be lifted once Swashbuckle ships a newer swagger-ui.

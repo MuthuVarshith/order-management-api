@@ -7,11 +7,17 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="8.0.34" />
+    <!-- shortcut: Microsoft.OpenApi is held at 1.6.22 and Microsoft.AspNetCore.OpenApi at the
+         8.0.11 that allows it. From 1.6.23 the writer emits "openapi: 3.0.4", and the swagger-ui
+         5.17.10 bundled in Swashbuckle 6.6.2 (and still in 8.1.4) only accepts 3.0.0-3.0.3, so the
+         UI fails with "does not specify a valid version field" even though the document is valid.
+         Upgrade both once Swashbuckle ships a swagger-ui that accepts 3.0.4. -->
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="8.0.11" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.11">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
+    <PackageReference Include="Microsoft.OpenApi" Version="1.6.22" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
   </ItemGroup>
 

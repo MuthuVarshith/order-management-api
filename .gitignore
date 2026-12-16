@@ -7,3 +7,5 @@ obj/
 .vs/
 TestResults/
 coverage*.xml
+
+.playwright-mcp/
